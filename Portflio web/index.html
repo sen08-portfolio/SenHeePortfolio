@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sen_Hee | Video Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* RESET */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;}
+body{font-family:'Poppins',sans-serif;background:#0A192F;color:#fff;overflow-x:hidden;position:relative}
+
+/* CANVAS BACKGROUND */
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* LOADER */
+#loader{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:#0A192F;z-index:3000}
+.glitch{font-size:3rem;font-weight:700;color:#00CFFF;text-transform:uppercase;animation:glitchAnim 2s ease-in-out forwards, zoomIn 2s ease forwards;text-align:center}
+@keyframes glitchAnim{0%{opacity:0; transform:translate(0,0) skew(0deg);}10%{opacity:1; transform:translate(-3px,0) skew(-2deg);}20%{transform:translate(3px,0) skew(2deg);}30%{transform:translate(-2px,0) skew(-1deg);}40%{transform:translate(2px,0) skew(1deg);}50%{transform:translate(0,0) skew(0deg);}100%{opacity:1; transform:translate(0,0);}}
+@keyframes zoomIn{0%{transform:scale(0.5);}100%{transform:scale(1);}}
+
+/* HEADER */
+header{position:fixed;width:100%;display:flex;justify-content:space-between;padding:15px 2%;background:rgba(10,25,47,0.7);backdrop-filter:blur(10px);z-index:1000}
+.logo{height:35px}
+nav a{margin-left:15px;color:#fff;text-decoration:none;opacity:0.8;font-weight:500}
+nav a:hover{opacity:1}
+
+/* ABOUT HERO */
+#about{padding:80px 2%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:15px;position:relative;z-index:2}
+#about h1{font-size:2.5rem}
+#about p{max-width:700px;opacity:0.8}
+.btn-group{display:flex;gap:10px}
+.btn{padding:10px 18px;background:#00CFFF;color:#000;border-radius:10px;text-decoration:none;font-weight:600;transition:0.3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 20px #00CFFF}
+
+/* SHOWREEL */
+.showreel-highlight{margin:40px auto;padding:15px;border-radius:30px;background:rgba(0,207,255,0.05);max-width:1200px;text-align:center;box-shadow:0 0 25px rgba(0,207,255,0.3);position:relative;z-index:2}
+.showreel-highlight iframe{width:100%;max-width:1000px;height:500px;border-radius:20px;aspect-ratio:16/9;transition:0.4s}
+.showreel-highlight iframe:hover{transform:scale(1.02);box-shadow:0 0 35px #00CFFF}
+.showreel-highlight h3{margin-top:10px;color:#00CFFF;font-size:1.4rem;font-weight:600;letter-spacing:1px}
+
+/* SELECTED WORK */
+.row-3,.row-2{display:grid;gap:20px;margin:30px auto;max-width:1200px;justify-items:center;position:relative;z-index:2}
+.row-3{grid-template-columns:repeat(3,1fr)}
+.row-2{grid-template-columns:repeat(2,1fr)}
+.card{position:relative;border-radius:20px;overflow:hidden;background:rgba(255,255,255,0.05);cursor:pointer;transition:0.4s;width:100%}
+.card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 0 30px #00CFFF}
+.thumb{width:100%;height:100%;object-fit:cover}
+.card p{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.5);padding:5px 8px;border-radius:5px;font-size:0.8rem}
+.landscape{aspect-ratio:16/9}
+.portrait{
+  aspect-ratio:9/16; 
+  max-height:480px; /* slightly smaller preview */
+}
+
+/* POPUP */
+.video-popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(15px);display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:0.3s;z-index:2000}
+.video-popup.active{opacity:1;pointer-events:all}
+.video-popup iframe{
+  width:360px;  /* portrait width */
+  height:640px; /* portrait height 1080x1920 ratio scaled down */
+  border:none;border-radius:15px;transition:0.4s;aspect-ratio:9/16
+}
+#closePopup{position:absolute;top:30px;right:40px;font-size:2rem;cursor:pointer;color:#00CFFF;transition:0.3s}
+#closePopup:hover{transform:rotate(90deg);}
+
+/* CONTACT */
+.contact{
+  padding:40px 2%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+  position:relative;
+  z-index:2;
+}
+.contact h2{
+  font-size:2rem;
+  color:#00CFFF;
+  margin-bottom:20px;
+  text-align:center;
+}
+.contact .contact-buttons{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  justify-content:center;
+  width:100%;
+}
+.contact .contact-buttons a{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 18px;
+  background:rgba(0,207,255,0.1);
+  border-radius:10px;
+  color:#00CFFF;
+  text-decoration:none;
+  font-weight:600;
+  transition:0.3s;
+}
+.contact .contact-buttons a:hover{
+  background:#00CFFF;
+  color:#000;
+  transform:translateY(-3px);
+}
+
+/* CURSOR */
+.cursor-glow{position:fixed;width:220px;height:220px;background:radial-gradient(circle, rgba(0,207,255,0.2), transparent 70%);pointer-events:none;transform:translate(-50%,-50%);transition:0.2s;mix-blend-mode:screen}
+
+/* MOBILE */
+@media(max-width:768px){.row-3,.row-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <h1 class="glitch" data-text="You just found the right editor">You just found the right editor</h1>
+</div>
+
+<header>
+  <img src="logo.png" class="logo">
+  <nav>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section id="about">
+  <h1>Hi, I'm Sen_Hee</h1>
+  <p>I create videos that grab attention, drive results, and make your brand unforgettable. Ads, Social Media, Vlogs, and AI Video Content — all crafted with precision and cinematic flair.</p>
+  <div class="btn-group">
+    <a href="#contact" class="btn">Hire Me</a>
+    <a href="#work" class="btn" data-scroll="showreel">Showreel</a>
+    <a href="#work" class="btn" data-scroll="selected">Selected Work</a>
+  </div>
+</section>
+
+<section class="showreel-highlight" id="work">
+  <iframe src="https://www.youtube.com/embed/Eno2ksB2qL0" allowfullscreen></iframe>
+  <h3>Sen_Hee Showreel</h3>
+</section>
+
+<section>
+  <h2 style="text-align:center;margin:20px 0;">Selected Work</h2>
+  <div class="row-3">
+    <div class="card landscape" onclick="openVideo('vPdZJNgsQCg')">
+      <img src="https://img.youtube.com/vi/vPdZJNgsQCg/hqdefault.jpg" class="thumb">
+      <p>Ai Story Advertisement </p>
+    </div>
+    <div class="card landscape" onclick="openVideo('oUDvO2q9EA0')">
+      <img src="https://img.youtube.com/vi/oUDvO2q9EA0/hqdefault.jpg" class="thumb">
+      <p>Event intro for a Back Wall</p>
+    </div>
+    <div class="card landscape" onclick="openVideo('QjWWG3K9wfU')">
+      <img src="https://img.youtube.com/vi/QjWWG3K9wfU/hqdefault.jpg" class="thumb">
+      <p>Youtube Documentery</p>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="card portrait" onclick="openVideo('-ShbG_nhsDA')">
+      <img src="https://img.youtube.com/vi/-ShbG_nhsDA/hqdefault.jpg" class="thumb">
+      <p>Portrait Professional Style Advertisement</p>
+    </div>
+    <div class="card portrait" onclick="openVideo('0iEXAXqAgjk')">
+      <img src="https://img.youtube.com/vi/0iEXAXqAgjk/hqdefault.jpg" class="thumb">
+      <p>Portrait Meme Style Advertisement</p>
+    </div>
+  </div>
+</section>
+
+<!-- POPUP -->
+<div class="video-popup" id="popup">
+  <span id="closePopup">&times;</span>
+  <iframe id="popupFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+</div>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<section class="contact" id="contact">
+  <h2>Contact Me</h2>
+  <div class="contact-buttons">
+    <a href="https://wa.me/94743902168"><i class="fab fa-whatsapp"></i>WhatsApp</a>
+    <a href="https://www.instagram.com/sen_hee/"><i class="fab fa-instagram"></i>Instagram</a>
+    <a href="mailto:k.senuthhelika2008@gmail.com"><i class="fas fa-envelope"></i>Email</a>
+  </div>
+</section>
+
+<script>
+// LOADER
+window.addEventListener('load', ()=>{setTimeout(()=>{document.getElementById('loader').style.display='none';},2000);});
+
+// POPUP
+const popup=document.getElementById('popup');
+const frame=document.getElementById('popupFrame');
+const closeBtn=document.getElementById('closePopup');
+function openVideo(id){popup.classList.add('active');frame.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute=1";}
+closeBtn.onclick=()=>{popup.classList.remove('active');frame.src="";}
+popup.onclick=(e)=>{if(e.target===popup){popup.classList.remove('active');frame.src="";}}
+
+// SMOOTH SCROLL WITH DIFFERENT OFFSETS
+document.querySelectorAll('a[data-scroll]').forEach(btn=>{
+  btn.addEventListener('click',function(e){
+    e.preventDefault();
+    const target=document.querySelector('#work');
+    if(!target) return;
+    let offset = (this.dataset.scroll === "showreel") ? 100 : 250; // showreel smaller, selected work larger
+    const elementPosition=target.getBoundingClientRect().top;
+    const offsetPosition=elementPosition + window.pageYOffset - offset;
+    window.scrollTo({top:offsetPosition, behavior:'smooth'});
+  });
+});
+
+// CURSOR
+const glow=document.getElementById('cursorGlow');
+window.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+// PARTICLES
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+
+class Particle{
+  constructor(){
+    this.x=Math.random()*canvas.width;
+    this.y=Math.random()*canvas.height;
+    this.radius=Math.random()*1.5+0.5;
+    this.speedX=(Math.random()-0.5)*0.2;
+    this.speedY=(Math.random()-0.5)*0.2;
+    this.alpha=Math.random()*0.3+0.05;
+  }
+  update(cursor){
+    let dx=this.x-cursor.x;
+    let dy=this.y-cursor.y;
+    let dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<100){
+      let angle=Math.atan2(dy,dx);
+      let force=(100-dist)/100*2;
+      this.x+=Math.cos(angle)*force;
+      this.y+=Math.sin(angle)*force;
+    }
+    this.x+=this.speedX;
+    this.y+=this.speedY;
+    if(this.x>canvas.width)this.x=0;if(this.x<0)this.x=canvas.width;
+    if(this.y>canvas.height)this.y=0;if(this.y<0)this.y=canvas.height;
+  }
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);ctx.fillStyle=`rgba(200,200,200,${this.alpha})`;ctx.fill();}
+}
+let particles=[];
+for(let i=0;i<120;i++){particles.push(new Particle());}
+let cursor={x:0,y:0};
+window.addEventListener('mousemove',e=>{cursor.x=e.clientX;cursor.y=e.clientY;});
+function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let p of particles){p.update(cursor);p.draw();}requestAnimationFrame(animate);}
+animate();
+</script>
+
+</body>
+</html>
